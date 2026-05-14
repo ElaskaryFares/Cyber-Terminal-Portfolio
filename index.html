@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FARES.SYS // TERMINAL v4.2.0</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- OVERLAYS -->
+<div id="cursor"></div>
+<div id="cursor-trail"></div>
+<div id="scanlines"></div>
+<div id="vignette"></div>
+<canvas id="noise" width="200" height="200"></canvas>
+<div id="gridBg"></div>
+<canvas id="matrixCanvas"></canvas>
+<canvas id="particlesCanvas"></canvas>
+
+<!-- Holographic rings -->
+<div class="holo-ring" style="width:300px;height:300px;top:10%;left:-100px;border-color:var(--green);animation-duration:25s;"></div>
+<div class="holo-ring" style="width:200px;height:200px;bottom:15%;right:-60px;border-color:var(--cyan);animation-duration:18s;animation-direction:reverse;"></div>
+<div class="holo-ring" style="width:150px;height:150px;top:50%;right:30%;border-color:var(--orange);animation-duration:30s;opacity:0.04;"></div>
+
+<!-- MATRIX FULLSCREEN OVERLAY -->
+<div id="matrixOverlay">
+  <canvas id="matrixFullCanvas"></canvas>
+  <button class="matrix-exit" onclick="exitMatrix()">[ EXIT MATRIX ]</button>
+</div>
+
+<!-- ═══════════ BOOT SCREEN ═══════════ -->
+<div id="bootScreen">
+  <div class="boot-logo glitch">FARES.SYS</div>
+  <div class="boot-log" id="bootLog"></div>
+  <div class="boot-bar-wrap">
+    <div class="boot-bar-label">INITIALIZING SYSTEM...</div>
+    <div class="boot-bar-track">
+      <div class="boot-bar-fill" id="bootBarFill"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ MAIN TERMINAL ═══════════ -->
+<div id="mainTerminal">
+  <!-- HUD Bar -->
+  <div id="hudBar">
+    <div class="hud-left">
+      <div class="hud-dot green"></div>
+      <div class="hud-dot cyan"></div>
+      <div class="hud-dot red"></div>
+      <div class="hud-logo">FARES.SYS</div>
+      <div class="hud-stat">STATUS <span>SECURE</span></div>
+      <div class="hud-stat">CONN <span>ENCRYPTED</span></div>
+    </div>
+    <div class="hud-right">
+      <div class="hud-stat">CPU <span id="hudCpu">--</span>%</div>
+      <div class="hud-stat">RAM <span id="hudRam">--</span>%</div>
+      <div class="hud-stat">FPS <span id="hudFps">--</span></div>
+      <div class="hud-time" id="hudTime">00:00:00</div>
+      <button id="muteBtn" onclick="toggleMute()">🔇 MUTE</button>
+    </div>
+  </div>
+
+  <!-- Body -->
+  <div id="terminalBody">
+    <!-- Sidebar -->
+    <div id="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-label">NAVIGATION</div>
+        <a class="sidebar-cmd" onclick="runCommand('about')">about</a>
+        <a class="sidebar-cmd" onclick="runCommand('skills')">skills</a>
+        <a class="sidebar-cmd" onclick="runCommand('projects')">projects</a>
+        <a class="sidebar-cmd" onclick="runCommand('experience')">experience</a>
+        <a class="sidebar-cmd" onclick="runCommand('education')">education</a>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-label">CONTACT</div>
+        <a class="sidebar-cmd" onclick="runCommand('contact')">contact</a>
+        <a class="sidebar-cmd" onclick="runCommand('socials')">socials</a>
+        <a class="sidebar-cmd" onclick="runCommand('resume')">resume</a>
+        <a class="sidebar-cmd" onclick="runCommand('hireme')">hireme</a>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-label">SYSTEM</div>
+        <a class="sidebar-cmd" onclick="runCommand('system')">system</a>
+        <a class="sidebar-cmd" onclick="runCommand('whoami')">whoami</a>
+        <a class="sidebar-cmd" onclick="runCommand('stack')">stack</a>
+        <a class="sidebar-cmd" onclick="runCommand('matrix')">matrix</a>
+        <a class="sidebar-cmd" onclick="runCommand('hack')">hack</a>
+        <a class="sidebar-cmd" onclick="runCommand('clear')">clear</a>
+      </div>
+      <div class="sidebar-status">
+        <div class="status-item"><span>CPU</span><span class="status-val" id="sbCpu">0%</span></div>
+        <div class="status-bar"><div class="status-bar-fill" id="sbCpuBar" style="width:0%"></div></div>
+        <div class="status-item"><span>RAM</span><span class="status-val" id="sbRam">0%</span></div>
+        <div class="status-bar"><div class="status-bar-fill" id="sbRamBar" style="width:0%"></div></div>
+        <div class="status-item"><span>NET</span><span class="status-val" id="sbNet">0 KB/s</span></div>
+        <div class="status-bar"><div class="status-bar-fill" id="sbNetBar" style="width:30%"></div></div>
+      </div>
+    </div>
+
+    <!-- Main area -->
+    <div id="terminalMain">
+      <div id="terminalChrome">
+        <div class="chrome-dots">
+          <div class="chrome-dot r"></div>
+          <div class="chrome-dot y"></div>
+          <div class="chrome-dot g"></div>
+        </div>
+        <div class="chrome-title">fares@<span>darknet</span>:~$  // TERMINAL v4.2.0</div>
+      </div>
+      <div id="terminalOutput"></div>
+    </div>
+  </div>
+
+  <!-- Input row -->
+  <div id="inputRow">
+    <div class="input-prompt">
+      <span class="prompt-user">fares</span>
+      <span class="prompt-at">@</span>
+      <span class="prompt-host">darknet</span>
+      <span style="color:var(--dim-green)">:</span>
+      <span class="prompt-dir">~</span>
+      <span class="prompt-sym">$</span>
+    </div>
+    <input type="text" id="terminalInput" placeholder="type a command... (help)" autocomplete="off" spellcheck="false">
+  </div>
+</div>
+
+<!-- Suggestions dropdown -->
+<div id="suggestions"></div>
+
+<audio id="keySound" src="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=" preload="auto"></audio>
+
+<script src="script.js"></script>
+</body>
+</html>
